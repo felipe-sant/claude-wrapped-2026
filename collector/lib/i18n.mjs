@@ -185,7 +185,7 @@ const NAMES_PT = {
   'Овен': 'Áries', 'Телец': 'Touro', 'Близнецы': 'Gêmeos', 'Рак': 'Câncer',
   'Лев': 'Leão', 'Дева': 'Virgem', 'Весы': 'Libra', 'Скорпион': 'Escorpião',
   'Стрелец': 'Sagitário', 'Ночь': 'Noite', 'Утро': 'Manhã', 'День': 'Tarde',
-  'Вечер': 'Fim do dia',
+  'Вечер': 'Noite',
 };
 
 /** A name from the Russian tables in the chosen language. */

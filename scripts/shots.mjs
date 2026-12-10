@@ -7,7 +7,7 @@
 //   npm run shots                          your data (data/wrapped.json), else the demo
 //   npm run shots -- --data sample         the demo; also: light, code-only (npm run sample)
 //   npm run shots -- --data sample-en      the English demo; also: light-en, code-only-en (npm run sample -- --lang en)
-//   npm run shots -- --lang en             interface language (?lang=en|ru|pt); default: the language of the data
+//   npm run shots -- --lang en             interface language (?lang=en|ru); default: the language of the data
 //   npm run shots -- --only pack,summary   some stories only
 //   npm run shots -- --size 375x667        another phone (default 390x844, iPhone 14)
 //   npm run shots -- --fast                shorter waits (layout check, not final frames)

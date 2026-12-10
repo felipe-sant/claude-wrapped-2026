@@ -4,7 +4,7 @@
 // string or a function of its parameters, so each language builds its own sentence
 // (Russian plural() and g() for verb gender, English one/other).
 //
-// The language comes from data.meta.lang (written by the collector), `?lang=en|ru|pt` in
+// The language comes from data.meta.lang (written by the collector), `?lang=en|ru` in
 // the address overrides it. Texts made from data (topic names, session notes, cities)
 // are written by the collector in the language of the data: see collector/lib/i18n.mjs.
 import { getLang, setLang, LANGS, langOfLocale } from './lang.js';

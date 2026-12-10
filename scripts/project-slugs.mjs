@@ -7,5 +7,5 @@ import { say } from '../collector/lib/i18n.mjs';
 
 const d = await readJSON(join(DATA, 'wrapped.json'));
 if (!d) { console.error(say('Нет data/wrapped.json: сначала npm run collect.', 'No data/wrapped.json: run npm run collect first.', 'Não há data/wrapped.json: execute npm run collect primeiro.')); process.exit(1); }
-console.log(say('Картинки для карточек проектов (необязательно), квадрат от 720×720, JPEG:', 'Pictures for the project cards (optional), square, 720×720 or larger, JPEG:', 'Imagens para as cartas dos projetos (opcional), quadradas, a partir de 720×720, JPEG:'));
+console.log(say('Картинки для карточек проектов (необязательно), квадрат от 720×720, JPEG:', 'Pictures for the project cards (optional), square, 720×720 or larger, JPEG:', 'Imagens para os cartões dos projetos (opcional), quadradas, a partir de 720×720, JPEG:'));
 for (const [i, p] of d.projects.top.entries()) console.log(`  #${i + 1} ${p.name} → app/assets/img/generated/project-${projectSlug(p.name)}.jpg`);

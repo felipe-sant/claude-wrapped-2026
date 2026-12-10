@@ -66,7 +66,6 @@ const EN = {
   'Код': ['Code', ['function', '\\brepo\\b', 'repositor', 'parser', '\\bbots?\\b', '\\bcli\\b', 'library', 'endpoint', 'backend', 'programming', 'game loop']],
 };
 
-// The rules in use and the topic names as the app shows them.
 const PT = {
   'iOS и мобильные приложения': ['iOS e apps móveis', ['celular', 'smartphone', 'aplicativos? m.veis?', 'apps? m.veis?', 'simulador', 'emulador', 'notifica..es? push', 'tela de bloqueio']],
   'Видео и монтаж': ['Vídeo e edição', ['v.deo', '\\bclipes?\\b', 'legenda', 'edi..o de v', 'roteiro de v', 'filmagem', 'corte de v']],
@@ -92,6 +91,8 @@ const PT = {
 };
 
 const layered = (name, re, extras) => [name, new RegExp([re.source, ...extras].join('|'), 'i')];
+
+// The rules in use and the topic names as the app shows them.
 const RULES = lang === 'en'
   ? GENRES.map(([name, re]) => (EN[name] ? layered(name, re, EN[name][1]) : [name, re]))
   : lang === 'pt'
