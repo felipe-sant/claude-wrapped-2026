@@ -56,7 +56,7 @@ export default {
   'pack.titleWord': ({ n }) => p(n, 'projeto', 'projetos'),
   'pack.sub': 'CARTÕES DE PROJETOS',
   'pack.hint': 'Puxe a tira para a direita para abrir',
-  'pack.swipe': 'Deslize um cartão para ver a próxima',
+  'pack.swipe': 'Deslize um cartão para ver o próximo',
   'pack.winner': ({ share }) => `Seu projeto do ano. Ele ocupou ${share} do seu tempo com o Claude.`,
   'projects.top5Head': ({ n }) => `Seus ${n} principais projetos por tempo`,
   'projects.rest': ({ more, names }) => `Mais ${more}: ${names.join(', ')}${more > 6 ? ' e outros' : ''}.`,
