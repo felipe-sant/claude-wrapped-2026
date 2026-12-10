@@ -14,15 +14,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = await readFile(join(ROOT, 'collector/browser/claude-ai-extract.js'), 'utf8');
 const fn = src.replace(/const YEAR = '\d{4}';/, `const YEAR = '${YEAR}';`);
 
-const snippet = `// Claude Wrapped: ${say('выгрузка claude.ai (только чтение, данные не уходят со страницы)', 'claude.ai export (read-only, the data does not leave the page)')}
+const snippet = `// Claude Wrapped: ${say('выгрузка claude.ai (только чтение, данные не уходят со страницы)', 'claude.ai export (read-only, the data does not leave the page)', 'exportação do claude.ai (somente leitura, os dados não saem da página)')}
 (async () => {
   const extract = ${fn.trim()};
-  console.log(${JSON.stringify(say(`Claude Wrapped: собираю беседы ${YEAR} года, это 10–60 секунд…`, `Claude Wrapped: collecting your ${YEAR} conversations, this takes 10–60 seconds…`))});
+  console.log(${JSON.stringify(say(`Claude Wrapped: собираю беседы ${YEAR} года, это 10–60 секунд…`, `Claude Wrapped: collecting your ${YEAR} conversations, this takes 10–60 seconds…`, `Claude Wrapped: coletando suas conversas de ${YEAR}, isso leva de 10 a 60 segundos…`))});
   const data = await extract();
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'claude-web.json' });
   document.body.append(a); a.click(); a.remove();
-  console.log(${JSON.stringify(say('Готово: claude-web.json скачан (', 'Done: claude-web.json downloaded ('))} + data.year.conversations + ${JSON.stringify(say(' бесед). Запусти npm run collect.', ' conversations). Now run npm run collect.'))});
+  console.log(${JSON.stringify(say('Готово: claude-web.json скачан (', 'Done: claude-web.json downloaded (', 'Pronto: claude-web.json baixado ('))} + data.year.conversations + ${JSON.stringify(say(' бесед). Запусти npm run collect.', ' conversations). Now run npm run collect.', ' conversas). Agora execute npm run collect.'))});
 })();
 `;
 
@@ -56,4 +56,12 @@ claude.ai export (${YEAR}):
      Chrome may ask you to type "allow pasting" first: type it and paste again.
   4. claude-web.json downloads. Leave it where it is: npm run collect finds it in
      Downloads and moves it to data/raw/.
-Snippet file: ${out}`));
+Snippet file: ${out}`, `
+Exportação do claude.ai (${YEAR}):
+  1. Abra https://claude.ai no navegador em que você está logado.
+  2. Abra o console: Cmd+Option+J (Mac) ou Ctrl+Shift+J (Windows/Linux).
+  3. ${copied ? 'O snippet já está na área de transferência: cole-o' : `Cole o conteúdo do arquivo ${out}`} e pressione Enter.
+     O Chrome pode pedir que você digite "allow pasting" antes: digite e cole de novo.
+  4. O claude-web.json será baixado. Não precisa movê-lo: o npm run collect o encontra em
+     Downloads e o move para data/raw/.
+Arquivo do snippet: ${out}`));

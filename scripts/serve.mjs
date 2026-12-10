@@ -36,4 +36,4 @@ http.createServer(async (req, res) => {
     res.writeHead(404);
     res.end('not found');
   }
-}).listen(PORT, HOST, () => console.log(`Claude Wrapped → http://${HOST === '0.0.0.0' ? say('<ip-этого-компьютера>', '<this-computer-ip>') : HOST}:${PORT}/app/`));
+}).listen(PORT, HOST, () => console.log(`Claude Wrapped → http://${HOST === '0.0.0.0' ? say('<ip-этого-компьютера>', '<this-computer-ip>', '<ip-deste-computador>') : HOST}:${PORT}/app/`));

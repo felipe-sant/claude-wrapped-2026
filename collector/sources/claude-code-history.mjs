@@ -5,6 +5,7 @@
 import { join } from 'node:path';
 import { lines, tryParse } from '../lib/jsonl.mjs';
 import { HOME, YEAR, bump, top } from '../lib/util.mjs';
+import { lang } from '../lib/i18n.mjs';
 
 const HISTORY = join(HOME, '.claude', 'history.jsonl');
 
@@ -28,8 +29,20 @@ shouldn hasn haven hadn ain ll ve re let's still even much many well way back se
 things something anything everything nothing okay yes thanks thank hey hello add show give take put tell try keep new going
 `.split(/\s+/).filter(Boolean));
 
-const POLITE = /(спасиб|благодар|thank|thx|пожалуйста|please)/i;
-const SORRY = /(извини|прости|sorry)/i;
+const STOP_PT = `
+de a o que e do da em um para é com não uma os no se na por mais as dos como mas foi ao ele das tem à seu sua ou ser quando muito há nos já está
+eu também só pelo pela até isso ela entre era depois sem mesmo aos ter seus quem nas me esse eles estão você tinha foram essa num nem suas meu às minha
+têm numa pelos elas havia seja qual será nós tenho lhe deles essas esses pelas este fosse dele tu te vocês vos lhes meus minhas teu tua teus tuas
+nosso nossa nossos nossas dela delas esta estes estas aquele aquela aqueles aquelas isto aquilo estou estamos estive esteve estava estavam
+vc pra pro tá né aí ai então entao agora aqui ali fazer faça faz preciso precisa quero pode poderia favor vez assim tudo todo toda todos todas
+cada outro outra onde porque pq ainda sempre nunca apenas bem bom boa coisa sobre sendo ver vai vou usar usando use obrigado obrigada valeu
+meu seria podemos pode posso deve deveria fazendo feito faça fiz
+`.split(/\s+/).filter(Boolean);
+if (lang === 'pt') for (const w of STOP_PT) STOP.add(w);
+
+const POLITE = lang === 'pt' ? /(obrigad|valeu|agrade|por favor|thank|thx|please)/i : /(спасиб|благодар|thank|thx|пожалуйста|please)/i;
+const SORRY = lang === 'pt' ? /(desculp|perd[aã]o|sinto muito|sorry)/i : /(извини|прости|sorry)/i;
+const WORD = lang === 'pt' ? /[a-zа-яёà-ÿ][a-zа-яёà-ÿ-]{2,}/gi : /[a-zа-яё][a-zа-яё-]{2,}/gi;
 
 /** Prompt text without the placeholders Claude Code inserts for pastes and images. */
 const clean = (t) =>
@@ -109,7 +122,7 @@ export async function collectHistory() {
   const words = {};
   for (const text of promptTexts) {
     const kept = sentences(text).filter((s) => !boiler.has(norm(s))).join(' ') || (boiler.has(norm(text)) ? '' : text);
-    for (const w of kept.toLowerCase().match(/[a-zа-яё][a-zа-яё-]{2,}/gi) || []) if (!STOP.has(w)) bump(words, w);
+    for (const w of kept.toLowerCase().match(WORD) || []) if (!STOP.has(w)) bump(words, w);
   }
 
   return {

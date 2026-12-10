@@ -48,15 +48,15 @@ async function adoptDownload() {
   if (best && best.mtimeMs > current) {
     await mkdir(RAW, { recursive: true });
     await copyFile(join(dir, best.f), target);
-    log(say(`claude.ai export: взят ~/Downloads/${best.f}`, `claude.ai export: took ~/Downloads/${best.f}`));
+    log(say(`claude.ai export: взят ~/Downloads/${best.f}`, `claude.ai export: took ~/Downloads/${best.f}`, `claude.ai export: usado ~/Downloads/${best.f}`));
   }
 }
 await adoptDownload();
 const web = await readJSON(join(RAW, 'claude-web.json'));
 const artifacts = await readJSON(join(RAW, 'artifacts.json'));
-log(web ? `claude.ai export ✓ (${web.year?.conversations} conversations)` : say('claude.ai export — нет (npm run claude-ai, см. README)', 'claude.ai export: none (npm run claude-ai, see README)'));
-log(artifacts ? `artifacts ✓ (${artifacts.artifacts.length})` : say('artifacts list — нет (необязательно, см. skills/claude-wrapped)', 'artifacts list: none (optional, see skills/claude-wrapped)'));
-if (!history?.prompts && !web) log(say('⚠ Нет ни истории Claude Code, ни выгрузки claude.ai: итоги будут пустыми.', '⚠ Neither Claude Code history nor a claude.ai export was found: the Wrapped will be empty.'));
+log(web ? `claude.ai export ✓ (${web.year?.conversations} conversations)` : say('claude.ai export — нет (npm run claude-ai, см. README)', 'claude.ai export: none (npm run claude-ai, see README)', 'claude.ai export: não encontrado (npm run claude-ai, veja o README)'));
+log(artifacts ? `artifacts ✓ (${artifacts.artifacts.length})` : say('artifacts list — нет (необязательно, см. skills/claude-wrapped)', 'artifacts list: none (optional, see skills/claude-wrapped)', 'lista de artefatos: não encontrada (opcional, veja skills/claude-wrapped)'));
+if (!history?.prompts && !web) log(say('⚠ Нет ни истории Claude Code, ни выгрузки claude.ai: итоги будут пустыми.', '⚠ Neither Claude Code history nor a claude.ai export was found: the Wrapped will be empty.', '⚠ Não foi encontrado nem o histórico do Claude Code nem uma exportação do claude.ai: o Wrapped ficará vazio.'));
 
 const wrapped = buildWrapped({
   history: history || { sessions: [], prompts: 0, phrases: [], topWords: [], minuteOfDay: Array(1440).fill(0) },

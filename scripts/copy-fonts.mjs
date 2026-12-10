@@ -52,5 +52,5 @@ for (const [family, weight, style, re] of FACES) {
 }
 await writeFile(CSS, css);
 console.log(found
-  ? say(`шрифты: подключено ${found} из ${FACES.length} → app/styles/local-fonts.css`, `fonts: plugged in ${found} of ${FACES.length} → app/styles/local-fonts.css`)
-  : say(`своих шрифтов не нашлось (искал в ${DIRS.join(', ')}): используются открытые Unbounded, Onest, Oswald`, `no fonts of your own found (looked in ${DIRS.join(', ')}): the open Unbounded, Onest and Oswald are used`));
+  ? say(`шрифты: подключено ${found} из ${FACES.length} → app/styles/local-fonts.css`, `fonts: plugged in ${found} of ${FACES.length} → app/styles/local-fonts.css`, `fontes: ${found} de ${FACES.length} conectadas → app/styles/local-fonts.css`)
+  : say(`своих шрифтов не нашлось (искал в ${DIRS.join(', ')}): используются открытые Unbounded, Onest, Oswald`, `no fonts of your own found (looked in ${DIRS.join(', ')}): the open Unbounded, Onest and Oswald are used`, `nenhuma fonte própria encontrada (procurei em ${DIRS.join(', ')}): serão usadas as abertas Unbounded, Onest e Oswald`));

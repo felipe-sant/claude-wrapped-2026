@@ -9,6 +9,7 @@ import { config } from './config.mjs';
 
 export const lang = config.lang;
 const en = lang === 'en';
+const pt = lang === 'pt';
 
 const pluralRu = (n, one, few, many) => {
   const m10 = n % 10, m100 = n % 100;
@@ -17,18 +18,20 @@ const pluralRu = (n, one, few, many) => {
   return many;
 };
 const pluralEn = (n, one, other) => (n === 1 ? one : other);
+const pluralPt = (n, one, other) => (n === 1 ? one : other);
 
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const MONTHS_PREP = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+const MONTHS_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** "24 января" / "January 24" */
 export const dateLabel = (ms) => {
   const d = new Date(ms);
-  return en ? `${MONTHS_EN[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
+  return en ? `${MONTHS_EN[d.getMonth()]} ${d.getDate()}` : pt ? `${d.getDate()} de ${MONTHS_PT[d.getMonth()]}` : `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
 };
 /** The month as it stands after "в" / "in": "июле" / "July". */
-const monthIn = (ms) => (en ? MONTHS_EN : MONTHS_PREP)[new Date(ms).getMonth()];
+const monthIn = (ms) => (en ? MONTHS_EN : pt ? MONTHS_PT : MONTHS_PREP)[new Date(ms).getMonth()];
 
 const RU = {
   untitled: 'Без названия',
@@ -78,8 +81,28 @@ const EN = {
   partOfDay: (h) => (h < 5 ? 'At night' : h < 11 ? 'In the morning' : h < 17 ? 'In the afternoon' : h < 23 ? 'In the evening' : 'At night'),
 };
 
+const PT = {
+  untitled: 'Sem título',
+  noFolder: 'Sem pasta',
+  homeFolder: 'Pasta pessoal',
+  friend: 'Amigo(a)',
+  yourCity: 'Sua cidade',
+  greeting: /^(oi|ol[aá]|opa|e a[ií]|bom dia|boa tarde|boa noite|hi|hey|hello|ok|okay|so)[,!\s]+/i,
+  slang: /^(tipo|né|ne|mano|cara|massa|bora|vc|tb|pq|blz|kkk+|rs+|daora|eita|putz|nossa|demais)$/,
+  songNote: (s) => `Iniciada em ${monthIn(s.start)}. Você enviou ${s.plays} ${s.source === 'code' ? pluralPt(s.plays, 'prompt', 'prompts') : pluralPt(s.plays, 'mensagem', 'mensagens')} nela.`,
+  estimateNote: (windows) => `Tokens e custo são exatos para ${[
+    windows.statsCache && `${dateLabel(Date.parse(windows.statsCache.from))} – ${dateLabel(Date.parse(windows.statsCache.to))}`,
+    windows.transcripts && `o período desde ${dateLabel(Date.parse(windows.transcripts.from))}`,
+  ].filter(Boolean).join(' e ') || 'parte do ano'}. O restante foi estimado pelo número de prompts.`,
+  reasonSlang: 'você escreve “tipo” e “vc” com mais frequência do que “obrigado”',
+  reasonNoThanks: 'você raramente agradece',
+  reasonNight: (pct) => `${pct}% do seu tempo com o Claude é à noite`,
+  reasonLength: (n) => `o seu prompt médio tem ${n} ${pluralPt(n, 'caractere', 'caracteres')}`,
+  partOfDay: (h) => (h < 5 ? 'De madrugada' : h < 11 ? 'De manhã' : h < 17 ? 'À tarde' : 'À noite'),
+};
+
 /** The collector's own texts in the chosen language. */
-export const T = en ? EN : RU;
+export const T = en ? EN : pt ? PT : RU;
 
 // English names for the Russian tables in build/persona.mjs (cities, countries, signs,
 // parts of the day). A name that is missing here stays as it is.
@@ -120,9 +143,54 @@ const NAMES_EN = {
   'Ночь': 'Night', 'Утро': 'Morning', 'День': 'Afternoon', 'Вечер': 'Evening',
 };
 
+const NAMES_PT = {
+  'Гонолулу': 'Honolulu', 'Сан-Франциско': 'São Francisco', 'Денвер': 'Denver', 'Мехико': 'Cidade do México',
+  'Нью-Йорк': 'Nova York', 'Сантьяго': 'Santiago', 'Буэнос-Айрес': 'Buenos Aires', 'Нуук': 'Nuuk',
+  'Прая': 'Praia', 'Лиссабон': 'Lisboa', 'Берлин': 'Berlim', 'Афины': 'Atenas',
+  'Москва': 'Moscou', 'Дубай': 'Dubai', 'Ташкент': 'Tashkent', 'Алматы': 'Almaty',
+  'Бангкок': 'Bangkok', 'Сингапур': 'Singapura', 'Токио': 'Tóquio', 'Сидней': 'Sydney',
+  'Нумеа': 'Nouméa', 'Окленд': 'Auckland', 'Калининград': 'Kaliningrado', 'Самара': 'Samara',
+  'Екатеринбург': 'Ecaterimburgo', 'Омск': 'Omsk', 'Новосибирск': 'Novosibirsk', 'Красноярск': 'Krasnoiarsk',
+  'Иркутск': 'Irkutsk', 'Владивосток': 'Vladivostok', 'Минск': 'Minsk', 'Киев': 'Kiev',
+  'Бишкек': 'Bishkek', 'Тбилиси': 'Tbilisi', 'Ереван': 'Erevan', 'Баку': 'Baku',
+  'Стамбул': 'Istambul', 'Иерусалим': 'Jerusalém', 'Тель-Авив': 'Tel Aviv', 'Варшава': 'Varsóvia',
+  'Прага': 'Praga', 'Белград': 'Belgrado', 'Рига': 'Riga', 'Вильнюс': 'Vilnius',
+  'Таллин': 'Tallinn', 'Хельсинки': 'Helsinque', 'Амстердам': 'Amsterdã', 'Париж': 'Paris',
+  'Лондон': 'Londres', 'Мадрид': 'Madri', 'Рим': 'Roma', 'Вена': 'Viena',
+  'Цюрих': 'Zurique', 'Стокгольм': 'Estocolmo', 'Бухарест': 'Bucareste', 'София': 'Sófia',
+  'Кишинёв': 'Chisinau', 'Никосия': 'Nicósia', 'Фамагуста': 'Famagusta', 'Подгорица': 'Podgorica',
+  'Хошимин': 'Ho Chi Minh', 'Бали': 'Bali', 'Джакарта': 'Jacarta', 'Куала-Лумпур': 'Kuala Lumpur',
+  'Шанхай': 'Xangai', 'Гонконг': 'Hong Kong', 'Сеул': 'Seul', 'Мумбаи': 'Mumbai',
+  'Коломбо': 'Colombo', 'Катманду': 'Katmandu', 'Чикаго': 'Chicago', 'Лос-Анджелес': 'Los Angeles',
+  'Торонто': 'Toronto', 'Ванкувер': 'Vancouver', 'Сан-Паулу': 'São Paulo', 'Богота': 'Bogotá',
+  'Каир': 'Cairo', 'Йоханнесбург': 'Joanesburgo', 'Дублин': 'Dublin', 'Мельбурн': 'Melbourne',
+  'Брисбен': 'Brisbane', 'Перт': 'Perth', 'Финикс': 'Phoenix', 'Осло': 'Oslo',
+  'Копенгаген': 'Copenhague', 'Брюссель': 'Bruxelas', 'США': 'Estados Unidos', 'Мексика': 'México',
+  'Чили': 'Chile', 'Аргентина': 'Argentina', 'Гренландия': 'Groenlândia', 'Кабо-Верде': 'Cabo Verde',
+  'Португалия': 'Portugal', 'Германия': 'Alemanha', 'Греция': 'Grécia', 'Россия': 'Rússia',
+  'ОАЭ': 'Emirados Árabes', 'Узбекистан': 'Uzbequistão', 'Казахстан': 'Cazaquistão', 'Таиланд': 'Tailândia',
+  'Япония': 'Japão', 'Австралия': 'Austrália', 'Новая Каледония': 'Nova Caledônia', 'Новая Зеландия': 'Nova Zelândia',
+  'Беларусь': 'Belarus', 'Украина': 'Ucrânia', 'Киргизия': 'Quirguistão', 'Грузия': 'Geórgia',
+  'Армения': 'Armênia', 'Азербайджан': 'Azerbaijão', 'Турция': 'Turquia', 'Израиль': 'Israel',
+  'Польша': 'Polônia', 'Чехия': 'Tchéquia', 'Сербия': 'Sérvia', 'Латвия': 'Letônia',
+  'Литва': 'Lituânia', 'Эстония': 'Estônia', 'Финляндия': 'Finlândia', 'Нидерланды': 'Países Baixos',
+  'Франция': 'França', 'Великобритания': 'Reino Unido', 'Испания': 'Espanha', 'Италия': 'Itália',
+  'Австрия': 'Áustria', 'Швейцария': 'Suíça', 'Швеция': 'Suécia', 'Румыния': 'Romênia',
+  'Болгария': 'Bulgária', 'Молдова': 'Moldávia', 'Кипр': 'Chipre', 'Черногория': 'Montenegro',
+  'Вьетнам': 'Vietnã', 'Индонезия': 'Indonésia', 'Малайзия': 'Malásia', 'Китай': 'China',
+  'Южная Корея': 'Coreia do Sul', 'Индия': 'Índia', 'Шри-Ланка': 'Sri Lanka', 'Непал': 'Nepal',
+  'Канада': 'Canadá', 'Бразилия': 'Brasil', 'Колумбия': 'Colômbia', 'Египет': 'Egito',
+  'ЮАР': 'África do Sul', 'Ирландия': 'Irlanda', 'Норвегия': 'Noruega', 'Дания': 'Dinamarca',
+  'Бельгия': 'Bélgica', 'Козерог': 'Capricórnio', 'Водолей': 'Aquário', 'Рыбы': 'Peixes',
+  'Овен': 'Áries', 'Телец': 'Touro', 'Близнецы': 'Gêmeos', 'Рак': 'Câncer',
+  'Лев': 'Leão', 'Дева': 'Virgem', 'Весы': 'Libra', 'Скорпион': 'Escorpião',
+  'Стрелец': 'Sagitário', 'Ночь': 'Noite', 'Утро': 'Manhã', 'День': 'Tarde',
+  'Вечер': 'Fim do dia',
+};
+
 /** A name from the Russian tables in the chosen language. */
-export const name = (ru) => (en ? NAMES_EN[ru] ?? ru : ru);
+export const name = (ru) => (en ? NAMES_EN[ru] ?? ru : pt ? NAMES_PT[ru] ?? NAMES_EN[ru] ?? ru : ru);
 export const namesEn = NAMES_EN;
 
 /** A console message of the npm scripts in the chosen language: say('Нет данных', 'No data'). */
-export const say = (ru, english) => (en ? english : ru);
+export const say = (ru, english, portuguese) => (en ? english : pt ? portuguese : ru);

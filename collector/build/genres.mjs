@@ -67,10 +67,37 @@ const EN = {
 };
 
 // The rules in use and the topic names as the app shows them.
+const PT = {
+  'iOS и мобильные приложения': ['iOS e apps móveis', ['celular', 'smartphone', 'aplicativos? m.veis?', 'apps? m.veis?', 'simulador', 'emulador', 'notifica..es? push', 'tela de bloqueio']],
+  'Видео и монтаж': ['Vídeo e edição', ['v.deo', '\\bclipes?\\b', 'legenda', 'edi..o de v', 'roteiro de v', 'filmagem', 'corte de v']],
+  'Посты и соцсети': ['Posts e redes sociais', ['\\bposts?\\b', 'publica..o', 'publica..es', 'redes sociais', '\\bcanal\\b', '\\bstories\\b', 'calend.rio editorial', 'conte.do']],
+  'Генерация картинок': ['Geração de imagens', ['imagem', 'imagens', '\\bfotos?\\b', 'ilustra', 'figurinha']],
+  'Дизайн': ['Design', ['\\bdesign', 'logotipo', '.cone', 'tipografia', 'paleta', '\\bcapa\\b', 'identidade visual', '\\bmarca\\b', 'layout', 'prot.tipo']],
+  'Агенты и ИИ-инструменты': ['Agentes e ferramentas de IA', ['agentes?', '\\bia\\b', 'intelig.ncia artificial', 'assistente', 'subagente']],
+  'Серверы и деплой': ['Servidores e deploy', ['servidor', 'hospedagem', 'dom.nio', 'implanta..o', 'publicar no ar', '\\bcron\\b']],
+  'Сайты и фронтенд': ['Sites e frontend', ['\\bsite', 'p.gina inicial', 'p.gina web', 'p.gina de vendas', 'interface web', 'front-?end', '\\bpainel\\b', 'artefato']],
+  'Данные и аналитика': ['Dados e análise', ['banco de dados', 'planilha', '\\bdados\\b', 'an.lise', 'gr.fico', 'm.tricas?', 'estat.stic', 'consulta sql', 'tabela']],
+  'Настройка компьютера': ['Configuração do computador', ['notebook', 'computador', 'bateria', 'teclado', '\\bdisco\\b', 'sistema operacional', 'atalhos?']],
+  'Деньги и подписки': ['Dinheiro e assinaturas', ['or.amento', '\\bgastos?\\b', 'despesas?', '\\bdinheiro', 'finan.', 'imposto', '\\bbanco\\b', 'cripto', 'investiment', 'assinatura', '\\bpre.o', 'sal.rio', '\\brenda\\b', 'pagamento', 'financiamento', 'boleto', '\\bpix\\b', 'fatura']],
+  'Поездки': ['Viagens', ['viagem', 'viagens', 'roteiro', '\\bvisto\\b', 'hotel', 'passagem', '\\bvoos?\\b', 'f.rias', 'passeio', 'turismo', 'fim de semana em', 'o que fazer em']],
+  'Дом и быт': ['Casa e dia a dia', ['apartamento', 'aluguel', 'reforma', '\\bm.veis\\b', 'decora..o', 'mudan.a', 'limpeza', 'receitas?', 'cozinha', 'jantar', 'card.pio', 'almo.o', 'condom.nio']],
+  'Документы и тексты': ['Documentos e textos', ['contrato', 'documento', 'curr.culo', '\\bcarta\\b', 'e-?mail', 'relat.rio', 'apresenta..o', '\\bslides?\\b', 'reda..o', '\\bartigo', 'rascunho', 'tradu..o', 'traduz', '\\bpdf\\b']],
+  'Здоровье и спорт': ['Saúde e esporte', ['sa.de', 'treino', 'academia', '\\bm.dico', '\\bsono\\b', 'nutri', '\\bdieta', 'vitamina', 'maratona', 'corrida', '\\bioga\\b', 'exerc.cio']],
+  'Покупки': ['Compras', ['\\bcomprar', '\\bcompras?\\b', '\\bloja', 'entrega', 'presente', 'como escolher', 'encomenda', 'mercado']],
+  'Учёба': ['Estudos', ['\\btcc\\b', '\\btese\\b', 'disserta', '\\bcursos?\\b', '\\baulas?\\b', '\\bprova', 'vestibular', '\\benem\\b', 'faculdade', 'universidade', 'dever de casa', '\\bestudar', '\\bestudos?\\b', 'flashcards']],
+  'Поиск информации': ['Pesquisa de informações', ['pesquis', 'procure', 'encontre', 'compar', 'vis.o geral', 'explique', 'explica..o', 'not.cias', 'o que (ver|assistir|ler)', 'como funciona']],
+  'Музыка и звук': ['Música e som', ['m.sica', 'playlist', '.udio', '\\bsom\\b', 'letra de', 'locu..o', 'narra..o', '\\bvoz\\b']],
+  'Исправление ошибок': ['Correção de bugs', ['\\bbugs?\\b', '\\berros?\\b', 'corrig', 'conserto', 'consertar', 'quebr', 'n.o funciona', 'travando', 'falha', 'depura', 'teste']],
+  'Код': ['Código', ['c.digo', 'script', 'fun..o', 'reposit.rio', '\\bbot\\b', 'biblioteca', 'programa..o', 'aplicativo', 'refator']],
+};
+
+const layered = (name, re, extras) => [name, new RegExp([re.source, ...extras].join('|'), 'i')];
 const RULES = lang === 'en'
-  ? GENRES.map(([name, re]) => [name, EN[name] ? new RegExp(`${re.source}|${EN[name][1].join('|')}`, 'i') : re])
-  : GENRES;
-const label = (name) => (lang === 'en' ? EN[name]?.[0] || name : name);
+  ? GENRES.map(([name, re]) => (EN[name] ? layered(name, re, EN[name][1]) : [name, re]))
+  : lang === 'pt'
+    ? GENRES.map(([name, re]) => layered(name, re, [...(EN[name]?.[1] || []), ...(PT[name]?.[1] || [])]))
+    : GENRES;
+const label = (name) => (lang === 'en' ? EN[name]?.[0] || name : lang === 'pt' ? PT[name]?.[0] || name : name);
 
 export function buildGenres(units) {
   const byGenre = new Map(RULES.map(([name]) => [name, { name, count: 0, tracks: [] }]));

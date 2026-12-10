@@ -38,7 +38,7 @@ async function loadData() {
   // The demo comes in two languages: ?lang picks one, else the browser's language does.
   const demo = async () => {
     const lang = langFromQuery(location.search) || browserLang();
-    const data = (lang === 'en' && (await fetchJSON('../data/wrapped.sample-en.json'))) || (await fetchJSON('../data/wrapped.sample.json'));
+    const data = (lang === 'pt' && (await fetchJSON('../data/wrapped.sample-pt.json'))) || (lang !== 'ru' && (await fetchJSON('../data/wrapped.sample-en.json'))) || (await fetchJSON('../data/wrapped.sample.json'));
     return data && { data, sample: true };
   };
   const own = async () => {

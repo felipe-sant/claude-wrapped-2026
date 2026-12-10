@@ -7,7 +7,7 @@
 //   npm run shots                          your data (data/wrapped.json), else the demo
 //   npm run shots -- --data sample         the demo; also: light, code-only (npm run sample)
 //   npm run shots -- --data sample-en      the English demo; also: light-en, code-only-en (npm run sample -- --lang en)
-//   npm run shots -- --lang en             interface language (?lang=en|ru); default: the language of the data
+//   npm run shots -- --lang en             interface language (?lang=en|ru|pt); default: the language of the data
 //   npm run shots -- --only pack,summary   some stories only
 //   npm run shots -- --size 375x667        another phone (default 390x844, iPhone 14)
 //   npm run shots -- --fast                shorter waits (layout check, not final frames)
@@ -32,7 +32,7 @@ const OUT = join(ROOT, opt('out', '.shots'));
 const PORT = 5200 + Math.floor(Math.random() * 600);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-if (typeof WebSocket === 'undefined') { console.error(say('Нужен Node 22 или новее (встроенный WebSocket).', 'Node 22 or newer is needed (built-in WebSocket).')); process.exit(1); }
+if (typeof WebSocket === 'undefined') { console.error(say('Нужен Node 22 или новее (встроенный WebSocket).', 'Node 22 or newer is needed (built-in WebSocket).', 'É necessário o Node 22 ou mais recente (WebSocket embutido).')); process.exit(1); }
 
 async function findChrome() {
   const c = [process.env.CHROME_PATH];
@@ -79,9 +79,9 @@ function cdp(wsUrl) {
 // Layout audit of the visible story (from the accessibility pass): text under 12 px,
 // faint text, text outside the screen, under the top bar or under the "Next" button.
 const MSG = {
-  small: say('мелкий текст ', 'small text '), faint: say('бледный текст a=', 'faint text a='), bar: say('под верхней панелью', 'under the top bar'),
-  next: say('под кнопкой «Дальше»', 'under the “Next” button'), vert: say('за краем по вертикали', 'off screen vertically'),
-  horiz: say('за краем по горизонтали', 'off screen horizontally'), open: say(' «', ' “'), close: say('»', '”'),
+  small: say('мелкий текст ', 'small text ', 'texto pequeno '), faint: say('бледный текст a=', 'faint text a=', 'texto apagado a='), bar: say('под верхней панелью', 'under the top bar', 'sob a barra superior'),
+  next: say('под кнопкой «Дальше»', 'under the “Next” button', 'sob o botão “Próximo”'), vert: say('за краем по вертикали', 'off screen vertically', 'fora da tela na vertical'),
+  horiz: say('за краем по горизонтали', 'off screen horizontally', 'fora da tela na horizontal'), open: say(' «', ' “', ' “'), close: say('»', '”', '”'),
 };
 const AUDIT = `(() => {
   const MSG = ${JSON.stringify(MSG)};
@@ -121,7 +121,7 @@ const AUDIT = `(() => {
 
 // ---- run --------------------------------------------------------------------------
 const chromePath = await findChrome();
-if (!chromePath) { console.error(say('Chrome не найден. Укажи путь: CHROME_PATH=/path/to/chrome npm run shots', 'Chrome was not found. Set the path: CHROME_PATH=/path/to/chrome npm run shots')); process.exit(1); }
+if (!chromePath) { console.error(say('Chrome не найден. Укажи путь: CHROME_PATH=/path/to/chrome npm run shots', 'Chrome was not found. Set the path: CHROME_PATH=/path/to/chrome npm run shots', 'Chrome não encontrado. Informe o caminho: CHROME_PATH=/path/to/chrome npm run shots')); process.exit(1); }
 
 const server = spawn(process.execPath, [join(ROOT, 'scripts/serve.mjs')], { env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1' }, stdio: 'ignore' });
 const profile = await mkdtemp(join(tmpdir(), 'wrapped-chrome-'));
@@ -137,7 +137,7 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, async () => {
 try {
   const wsUrl = await new Promise((res, rej) => {
     let buf = '';
-    const t = setTimeout(() => rej(new Error(say('Chrome не ответил за 20 с', 'Chrome did not answer in 20 s'))), 20000);
+    const t = setTimeout(() => rej(new Error(say('Chrome не ответил за 20 с', 'Chrome did not answer in 20 s', 'O Chrome não respondeu em 20 s'))), 20000);
     chrome.stderr.on('data', (d) => {
       buf += d;
       const m = buf.match(/DevTools listening on (ws:\/\/\S+)/);
@@ -175,7 +175,7 @@ try {
     await sleep(200);
   }
   const fatal = await eval_(`document.querySelector('.fatal')?.textContent || ''`);
-  if (fatal) throw new Error(say(`приложение не запустилось: ${fatal}`, `the app did not start: ${fatal}`));
+  if (fatal) throw new Error(say(`приложение не запустилось: ${fatal}`, `the app did not start: ${fatal}`, `o aplicativo não iniciou: ${fatal}`));
   const info = await eval_(`({ sample: !!document.querySelector('.sample-badge'), lang: document.documentElement.lang, stories: wrapped.stories.map((s) => ({ id: s.id, duration: s.duration || 6000, autoNext: !!s.autoNext })) })`);
   const stories = info.stories.filter((st) => !ONLY.length || ONLY.includes(st.id));
 
@@ -202,11 +202,12 @@ try {
 
   // the gallery is in the language of the screens
   const en = info.lang === 'en';
-  const html = `<!DOCTYPE html><html lang="${en ? 'en' : 'ru'}"><head><meta charset="utf-8"><title>Claude Wrapped: ${en ? 'screens' : 'экраны'}</title>
+  const pt = info.lang === 'pt';
+  const html = `<!DOCTYPE html><html lang="${pt ? 'pt-BR' : en ? 'en' : 'ru'}"><head><meta charset="utf-8"><title>Claude Wrapped: ${pt ? 'telas' : en ? 'screens' : 'экраны'}</title>
 <style>body{margin:0;padding:24px;background:#1b1b1b;color:#eee;font:14px system-ui,sans-serif}h1{font-size:18px;font-weight:600}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}figure{margin:0}img{width:100%;border-radius:10px;display:block}
 figcaption{margin-top:6px;color:#aaa}.w{color:#ffb36b;font-size:12px;margin-top:4px}</style></head><body>
-<h1>${stories.length} ${en ? 'screens' : 'экранов'}, ${W}×${H}${info.sample ? (en ? ', demo data' : ', демо-данные') : ''}</h1><div class="g">
+<h1>${stories.length} ${pt ? 'telas' : en ? 'screens' : 'экранов'}, ${W}×${H}${info.sample ? (pt ? ', dados de demonstração' : en ? ', demo data' : ', демо-данные') : ''}</h1><div class="g">
 ${report.map((r) => `<figure><a href="${r.file}"><img src="${r.file}" loading="lazy" alt=""></a><figcaption>${r.n} · #${r.id}</figcaption>${r.issues.map((x) => `<div class="w">⚠ ${x.replace(/</g, '&lt;')}</div>`).join('')}</figure>`).join('\n')}
 </div></body></html>`;
   await writeFile(join(OUT, 'index.html'), html);
@@ -214,10 +215,10 @@ ${report.map((r) => `<figure><a href="${r.file}"><img src="${r.file}" loading="l
   await writeFile(join(OUT, 'report.json'), JSON.stringify({ size: `${W}x${H}`, data: DATA || 'own', errors: uniqueErrors, stories: report }, null, 1));
 
   const flagged = report.filter((r) => r.issues.length);
-  console.log(say(`\n${report.length} экранов за ${Math.round((Date.now() - t0) / 1000)} с → ${join(OUT, 'index.html')}`, `\n${report.length} screens in ${Math.round((Date.now() - t0) / 1000)} s → ${join(OUT, 'index.html')}`));
+  console.log(say(`\n${report.length} экранов за ${Math.round((Date.now() - t0) / 1000)} с → ${join(OUT, 'index.html')}`, `\n${report.length} screens in ${Math.round((Date.now() - t0) / 1000)} s → ${join(OUT, 'index.html')}`, `\n${report.length} telas em ${Math.round((Date.now() - t0) / 1000)} s → ${join(OUT, 'index.html')}`));
   for (const r of flagged) console.log(`⚠ #${r.id}: ${r.issues.join('; ')}`);
-  if (uniqueErrors.length) console.log(`${say('✗ ошибки в консоли', '✗ console errors')} (${uniqueErrors.length}):\n  ${uniqueErrors.join('\n  ')}`);
-  else console.log(say('✓ ошибок в консоли нет', '✓ no console errors'));
+  if (uniqueErrors.length) console.log(`${say('✗ ошибки в консоли', '✗ console errors', '✗ erros no console')} (${uniqueErrors.length}):\n  ${uniqueErrors.join('\n  ')}`);
+  else console.log(say('✓ ошибок в консоли нет', '✓ no console errors', '✓ nenhum erro no console'));
   await cleanup();
   process.exit(uniqueErrors.length ? 1 : 0);
 } catch (e) {

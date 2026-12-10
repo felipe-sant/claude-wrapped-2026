@@ -5,7 +5,7 @@
 Your year with Claude, told like a music streaming service's year-in-review.
 It is a local, mobile-first web app: it runs on your computer and your data never leaves it.
 
-> The app speaks **English and Russian**. The language is picked from your system: a Russian system gets Russian, any other gets English. To choose it yourself, set `"lang": "en"` or `"lang": "ru"` in `wrapped.config.json` and run `npm run collect` again. To switch only the interface for one visit, add `?lang=en` or `?lang=ru` to the address.
+> The app speaks **English, Russian and Brazilian Portuguese**. The language is picked from your system: a Russian system gets Russian, a Portuguese one gets Portuguese (pt-BR), any other gets English. To choose it yourself, set `"lang": "en"`, `"lang": "ru"` or `"lang": "pt"` in `wrapped.config.json` and run `npm run collect` again. To switch only the interface for one visit, add `?lang=en`, `?lang=ru` or `?lang=pt` to the address.
 
 ## Preview
 
@@ -84,7 +84,7 @@ is optional. Run `npm run collect` again after each change.
 [`wrapped.config.example.json`](wrapped.config.example.json) lists all fields. Its values are
 placeholders (a made-up name, city and plan), so don't copy it as is: delete what you don't need.
 
-**1. Choose the language.** `"en"` or `"ru"`. Without it the collector follows your system language.
+**1. Choose the language.** `"en"`, `"ru"` or `"pt"` (Brazilian Portuguese). Without it the collector follows your system language.
 The collector writes its own texts (topic names, notes under the top sessions, city names) in this
 language and the app shows its interface in it.
 
@@ -93,7 +93,7 @@ language and the app shows its interface in it.
 ```
 
 **2. Feminine verb forms (Russian only).** The Russian texts say «ты работал» by default. `"f"` switches
-them to «ты работала». English texts do not depend on it.
+them to «ты работала». English and Portuguese texts do not depend on it.
 
 ```json
 { "gender": "f" }
@@ -127,8 +127,8 @@ All fields:
 
 | Field | What it does |
 |---|---|
-| `lang` | `"en"` or `"ru"`: the language of the app and of the texts made from your data. Default: your system language (Russian system → `ru`, otherwise `en`). The `WRAPPED_LANG` environment variable overrides it |
-| `gender` | `"f"` for feminine verb forms in Russian; anything else means masculine. English ignores it |
+| `lang` | `"en"`, `"ru"` or `"pt"` (Brazilian Portuguese): the language of the app and of the texts made from your data. Default: your system language (Russian system → `ru`, Portuguese system → `pt`, otherwise `en`). The `WRAPPED_LANG` environment variable overrides it |
+| `gender` | `"f"` for feminine verb forms in Russian; anything else means masculine. English and Portuguese ignore it |
 | `name` | the name in the greeting, if the one from your account is wrong |
 | `year` | another year than 2026 |
 | `gitRoots` | folders where your repositories live |
@@ -144,8 +144,8 @@ Paths may start with `~` (your home folder).
 | Link | What it opens |
 |---|---|
 | `http://127.0.0.1:5174/app/` | your Wrapped (the demo, if you have not collected data yet) |
-| `http://127.0.0.1:5174/app/?sample` | the demo on made-up data, even if you have your own. Good for screenshots you want to share. It opens in your browser's language; `?sample&lang=en` and `?sample&lang=ru` pick one |
-| `http://127.0.0.1:5174/app/?lang=en` | your Wrapped with the interface in English (`?lang=ru`: in Russian). Texts made from your data stay in the language they were collected in: to change those, set `lang` in the config and run `npm run collect` |
+| `http://127.0.0.1:5174/app/?sample` | the demo on made-up data, even if you have your own. Good for screenshots you want to share. It opens in your browser's language; `?sample&lang=en`, `?sample&lang=ru` and `?sample&lang=pt` pick one |
+| `http://127.0.0.1:5174/app/?lang=en` | your Wrapped with the interface in English (`?lang=ru`: in Russian, `?lang=pt`: in Portuguese). Texts made from your data stay in the language they were collected in: to change those, set `lang` in the config and run `npm run collect` |
 | `http://127.0.0.1:5174/app/#pack` | a specific story right away. `pack` is the story id |
 | `http://127.0.0.1:5174/app/?sample#summary` | both together: the demo, opened on the summary card |
 
@@ -241,11 +241,12 @@ collector/              Node scripts that read your local data
   sources/              Claude Code history and transcripts, local config, git
   build/                turns raw data into data/wrapped.json
   browser/              the read-only claude.ai export function
-  lib/                  config, helpers, the collector's texts in two languages
+  lib/                  config, helpers, the collector's texts in three languages
 scripts/                serve, check, shots and other npm scripts
 data/
   wrapped.sample.json   demo data in Russian
-  wrapped.sample-en.json  demo data in English (the two demos are the only data files in git)
+  wrapped.sample-en.json  demo data in English
+  wrapped.sample-pt.json  demo data in Brazilian Portuguese (the three demos are the only data files in git)
 preview/                screenshots of all 30 screens on demo data, in Russian
   en/                   the same screens in English
 skills/claude-wrapped/  step-by-step instructions for coding agents
